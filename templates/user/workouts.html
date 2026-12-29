@@ -1,0 +1,121 @@
+
+{% extends "base_user.html" %}
+
+{% block title %}Workout Library{% endblock %}
+{% block page_heading %}Workout Library{% endblock %}
+
+{% block content %}
+
+<section class="app-shell">
+
+    <div class="page-hero">
+        <div>
+            <div class="eyebrow">MOVE YOUR WAY</div>
+            <h1>THE WORKOUT <em>CLUB.</em></h1>
+            <p>Choose your workout, focus on form and make every session count.</p>
+        </div>
+
+        <div class="workout-hero-icon">✧</div>
+    </div>
+
+
+    <div class="section-heading">
+        <div>
+            <div class="eyebrow">DISCOVER & TRAIN</div>
+            <h2>Explore Workouts</h2>
+        </div>
+
+        <span class="section-tag">
+            {{ workouts|length }} WORKOUTS
+        </span>
+    </div>
+
+
+    <div class="workout-grid">
+
+        {% for w in workouts %}
+
+        <article class="workout-card">
+
+            <div class="workout-art art-{{ loop.index0 % 4 }}">
+
+                <span class="workout-number">
+                    {{ '%02d'|format(loop.index) }}
+                </span>
+
+                <div class="workout-art-symbol">
+                    {% if loop.index0 % 4 == 0 %}
+                        ✧
+                    {% elif loop.index0 % 4 == 1 %}
+                        ◈
+                    {% elif loop.index0 % 4 == 2 %}
+                        ✦
+                    {% else %}
+                        ◎
+                    {% endif %}
+                </div>
+
+                <span class="art-label">FITLIFE TRAINING</span>
+
+            </div>
+
+
+            <div class="workout-info">
+
+                <div class="workout-meta">
+                    <span>{{ w.category }}</span>
+                    <span>{{ w.duration }} MIN</span>
+                </div>
+
+                <h2>{{ w.title }}</h2>
+
+                <p>{{ w.description }}</p>
+
+                <div class="workout-bottom">
+
+                    <span class="level">
+                        {{ w.level }}
+                    </span>
+
+
+                    {% if w.id in done_ids %}
+
+                        <span class="completed">
+                            ✓ Completed
+                        </span>
+
+                    {% else %}
+
+                        <form method="post"
+                              action="{{ url_for('complete_workout', workout_id=w.id) }}">
+
+                            <button class="btn btn-primary btn-small"
+                                    type="submit">
+                                Complete ↗
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </article>
+
+        {% else %}
+
+        <div class="empty-state">
+            <span>✧</span>
+            <b>No workouts available yet.</b>
+            <p>New workout sessions will appear here.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

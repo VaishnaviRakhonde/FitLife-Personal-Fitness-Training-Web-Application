@@ -1,0 +1,375 @@
+
+{% extends "base_user.html" %}
+
+{% block title %}BMI Calculator{% endblock %}
+
+{% block page_heading %}
+BMI Calculator
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.bmi-container {
+    max-width: 1050px;
+    margin: 0 auto;
+}
+
+.bmi-header {
+    margin-bottom: 22px;
+}
+
+.bmi-header h2 {
+    font-size: 23px;
+    color: #27213b;
+    margin-bottom: 6px;
+}
+
+.bmi-header p {
+    color: #858196;
+    font-size: 13px;
+}
+
+.bmi-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.bmi-card {
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 24px;
+    border: 1px solid #eeeaf4;
+    box-shadow: 0 5px 20px rgba(40, 30, 65, 0.05);
+}
+
+.bmi-card h3 {
+    font-size: 17px;
+    color: #29233e;
+    margin-bottom: 18px;
+}
+
+.bmi-form-group {
+    margin-bottom: 17px;
+}
+
+.bmi-form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #49435c;
+    margin-bottom: 7px;
+}
+
+.bmi-form-group input {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid #e2deeb;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    background: #faf9fc;
+    box-sizing: border-box;
+}
+
+.bmi-form-group input:focus {
+    border-color: #8061d8;
+    box-shadow: 0 0 0 3px rgba(128, 97, 216, 0.10);
+}
+
+.bmi-submit {
+    width: 100%;
+    border: none;
+    padding: 13px;
+    background: #7252c7;
+    color: white;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.bmi-submit:hover {
+    background: #5e40ae;
+}
+
+.bmi-info {
+    margin-top: 20px;
+    padding: 14px;
+    background: #f6f3fc;
+    border-radius: 10px;
+    color: #62577b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.bmi-result {
+    text-align: center;
+    padding: 22px 10px;
+    background: #f8f6fc;
+    border-radius: 12px;
+    margin-bottom: 18px;
+}
+
+.bmi-result-label {
+    color: #827b91;
+    font-size: 13px;
+}
+
+.bmi-number {
+    font-size: 42px;
+    font-weight: 700;
+    color: #7252c7;
+    margin: 8px 0;
+}
+
+.bmi-category {
+    display: inline-block;
+    padding: 7px 17px;
+    background: #e9e2fa;
+    color: #6849b7;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.bmi-empty {
+    text-align: center;
+    padding: 35px 10px;
+    color: #918a9e;
+    font-size: 13px;
+}
+
+.bmi-empty span {
+    display: block;
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.bmi-table-wrapper {
+    overflow-x: auto;
+}
+
+.bmi-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.bmi-table th {
+    text-align: left;
+    padding: 12px 9px;
+    color: #81798f;
+    background: #f8f6fc;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.bmi-table td {
+    padding: 13px 9px;
+    border-bottom: 1px solid #f0edf5;
+    color: #49435c;
+    white-space: nowrap;
+}
+
+.bmi-table tr:last-child td {
+    border-bottom: none;
+}
+
+.bmi-note {
+    margin-top: 18px;
+    font-size: 11px;
+    color: #918a9e;
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .bmi-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .bmi-card {
+        padding: 18px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="bmi-container">
+
+    <div class="bmi-header">
+        <h2>Calculate Your BMI</h2>
+        <p>Check your Body Mass Index and track your fitness measurements.</p>
+    </div>
+
+    <div class="bmi-layout">
+
+        <!-- BMI INPUT FORM -->
+        <div class="bmi-card">
+
+            <h3>Enter Your Details</h3>
+
+            <form method="POST"
+                  action="{{ url_for('calculate_bmi') }}">
+
+                <div class="bmi-form-group">
+                    <label for="height">Height (cm)</label>
+
+                    <input
+                        type="number"
+                        id="height"
+                        name="height"
+                        placeholder="Enter height in cm"
+                        min="80"
+                        max="250"
+                        step="0.1"
+                        required
+                    >
+                </div>
+
+                <div class="bmi-form-group">
+                    <label for="weight">Weight (kg)</label>
+
+                    <input
+                        type="number"
+                        id="weight"
+                        name="weight"
+                        placeholder="Enter weight in kg"
+                        min="20"
+                        max="350"
+                        step="0.1"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="bmi-submit">
+                    Calculate BMI
+                </button>
+
+            </form>
+
+            <div class="bmi-info">
+                <strong>What is BMI?</strong><br>
+                BMI (Body Mass Index) is calculated using your
+                weight and height. It is a general screening
+                measure and does not directly measure body fat.
+            </div>
+
+        </div>
+
+        <!-- LATEST BMI RESULT -->
+        <div class="bmi-card">
+
+            <h3>Latest BMI Result</h3>
+
+            {% if latest %}
+
+                <div class="bmi-result">
+
+                    <div class="bmi-result-label">
+                        Your Body Mass Index
+                    </div>
+
+                    <div class="bmi-number">
+                        {{ "%.2f"|format(latest.bmi|float) }}
+                    </div>
+
+                    <span class="bmi-category">
+                        {{ latest.category }}
+                    </span>
+
+                </div>
+
+                <p style="font-size:13px; color:#81798f; text-align:center;">
+                    Height: {{ latest.height_cm }} cm
+                    &nbsp; | &nbsp;
+                    Weight: {{ latest.weight_kg }} kg
+                </p>
+
+            {% else %}
+
+                <div class="bmi-empty">
+                    <span>⚖️</span>
+                    <strong>No BMI result yet</strong>
+                    <p>Enter your height and weight to calculate your BMI.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- BMI HISTORY -->
+    <div class="bmi-card" style="margin-top:22px;">
+
+        <h3>BMI History</h3>
+
+        {% if records %}
+
+            <div class="bmi-table-wrapper">
+
+                <table class="bmi-table">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Height</th>
+                            <th>Weight</th>
+                            <th>BMI</th>
+                            <th>Category</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in records %}
+
+                            <tr>
+                                <td>
+                                    {{ record.recorded_at.strftime('%d %b %Y') }}
+                                </td>
+
+                                <td>{{ record.height_cm }} cm</td>
+
+                                <td>{{ record.weight_kg }} kg</td>
+
+                                <td>
+                                    <strong>
+                                        {{ "%.2f"|format(record.bmi|float) }}
+                                    </strong>
+                                </td>
+
+                                <td>{{ record.category }}</td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="bmi-empty">
+                No BMI history available. Your saved results will appear here.
+            </div>
+
+        {% endif %}
+
+        <p class="bmi-note">
+            BMI categories shown here are general adult screening
+            categories. BMI should not be used alone to assess health.
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

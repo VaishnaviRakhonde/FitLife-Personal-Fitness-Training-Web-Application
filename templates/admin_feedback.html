@@ -1,0 +1,297 @@
+
+{% extends "base.html" %}
+
+{% block title %}User Feedback | FitLife Admin{% endblock %}
+
+{% block content %}
+
+<style>
+.feedback-page {
+    max-width: 1250px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.feedback-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    margin-bottom: 30px;
+    background: #171522;
+    border-radius: 14px;
+}
+
+.feedback-nav strong {
+    color: white;
+    margin-right: auto;
+}
+
+.feedback-nav a {
+    color: #dedbea;
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.feedback-nav a:hover,
+.feedback-nav a.active {
+    background: #8b70ff;
+    color: white;
+}
+
+.feedback-heading {
+    margin-bottom: 25px;
+}
+
+.feedback-heading h1 {
+    font-size: 36px;
+    margin: 8px 0;
+    color: #211d2e;
+}
+
+.feedback-heading em {
+    color: #8b70ff;
+    font-style: normal;
+}
+
+.feedback-heading p {
+    color: #777184;
+}
+
+.feedback-panel {
+    background: white;
+    border: 1px solid #e8e5ef;
+    border-radius: 15px;
+    padding: 22px;
+    box-shadow: 0 5px 20px rgba(30, 20, 60, 0.04);
+}
+
+.feedback-table-wrap {
+    overflow-x: auto;
+}
+
+.feedback-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.feedback-table th,
+.feedback-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #eeeaf4;
+    text-align: left;
+    font-size: 13px;
+    vertical-align: top;
+}
+
+.feedback-table th {
+    color: #777184;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.feedback-table td {
+    color: #383345;
+}
+
+.feedback-user {
+    font-weight: 700;
+    color: #292438;
+}
+
+.feedback-rating {
+    color: #8b70ff;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.feedback-message {
+    min-width: 220px;
+    max-width: 400px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.feedback-date {
+    white-space: nowrap;
+    color: #777184;
+}
+
+.feedback-empty {
+    text-align: center;
+    color: #777184;
+    padding: 35px 20px;
+}
+
+.feedback-alert {
+    background: #fff4e5;
+    border: 1px solid #f0d3a5;
+    color: #80521b;
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+}
+
+@media(max-width: 600px) {
+    .feedback-nav strong {
+        width: 100%;
+    }
+
+    .feedback-page {
+        padding: 0 12px;
+    }
+
+    .feedback-heading h1 {
+        font-size: 29px;
+    }
+
+    .feedback-panel {
+        padding: 15px;
+    }
+}
+</style>
+
+<section class="feedback-page">
+
+    <!-- ADMIN NAVIGATION -->
+    <nav class="feedback-nav">
+
+        <strong>FITLIFE. ADMIN</strong>
+
+        <a href="{{ url_for('admin') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('admin_history') }}">
+            History Records
+        </a>
+
+        <a href="{{ url_for('admin_feedback') }}" class="active">
+            Feedback
+        </a>
+
+        <a href="{{ url_for('home') }}">
+            View Website
+        </a>
+
+    </nav>
+
+    <!-- PAGE HEADING -->
+    <div class="feedback-heading">
+
+        <div style="color:#8b70ff;font-size:11px;font-weight:800;letter-spacing:1.5px;">
+            COMMUNITY VOICES
+        </div>
+
+        <h1>
+            USER <em>FEEDBACK.</em>
+        </h1>
+
+        <p>
+            Review ratings and messages submitted by FitLife users.
+        </p>
+
+    </div>
+
+    <!-- FEEDBACK RECORDS -->
+    <div class="feedback-panel">
+
+        <h2>Feedback Records</h2>
+
+        {% if feedback_error %}
+
+            <div class="feedback-alert">
+                {{ feedback_error }}
+            </div>
+
+        {% endif %}
+
+        {% if feedback_records %}
+
+        <div class="feedback-table-wrap">
+
+            <table class="feedback-table">
+
+                <thead>
+                    <tr>
+                        <th>User Name</th>
+                        <th>Email Address</th>
+                        <th>Rating</th>
+                        <th>Feedback Message</th>
+                        <th>Submitted On</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in feedback_records %}
+
+                    <tr>
+
+                        <td class="feedback-user">
+                            {{ record.user_name or 'Unknown User' }}
+                        </td>
+
+                        <td>
+                            {{ record.user_email or '—' }}
+                        </td>
+
+                        <td class="feedback-rating">
+
+                            {% if record.rating %}
+
+                                {{ '★' * record.rating }}
+                                <span style="color:#777184;">
+                                    {{ record.rating }}/5
+                                </span>
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+                        <td class="feedback-message">
+                            {{ record.message or '—' }}
+                        </td>
+
+                        <td class="feedback-date">
+                            {{ record.created_at or '—' }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% elif not feedback_error %}
+
+            <div class="feedback-empty">
+
+                <h3>No Feedback Yet</h3>
+
+                <p>
+                    Feedback submitted by users will appear here.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

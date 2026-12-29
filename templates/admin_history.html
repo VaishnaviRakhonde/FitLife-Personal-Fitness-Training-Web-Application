@@ -1,0 +1,197 @@
+
+{% extends "base.html" %}
+
+{% block title %}Workout History | FitLife Admin{% endblock %}
+
+{% block content %}
+
+<style>
+.history-page {
+    max-width: 1250px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.history-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    margin-bottom: 30px;
+    background: #171522;
+    border-radius: 14px;
+}
+
+.history-nav strong {
+    color: white;
+    margin-right: auto;
+}
+
+.history-nav a {
+    color: #dedbea;
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.history-nav a:hover,
+.history-nav a.active {
+    background: #8b70ff;
+    color: white;
+}
+
+.history-heading {
+    margin-bottom: 25px;
+}
+
+.history-heading h1 {
+    font-size: 36px;
+    margin: 8px 0;
+}
+
+.history-heading em {
+    color: #8b70ff;
+    font-style: normal;
+}
+
+.history-stat {
+    display: inline-block;
+    background: #eee9ff;
+    padding: 18px 25px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+}
+
+.history-stat strong {
+    display: block;
+    font-size: 28px;
+}
+
+.history-stat span {
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.history-panel {
+    background: white;
+    border: 1px solid #e8e5ef;
+    border-radius: 15px;
+    padding: 22px;
+    overflow: hidden;
+}
+
+.history-table-wrap {
+    overflow-x: auto;
+}
+
+.history-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+.history-table th,
+.history-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #eeeaf4;
+    text-align: left;
+    font-size: 13px;
+}
+
+.history-table th {
+    color: #777184;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.history-empty {
+    padding: 25px;
+    text-align: center;
+    color: #777184;
+}
+
+@media(max-width: 600px) {
+    .history-nav strong {
+        width: 100%;
+    }
+
+    .history-page {
+        padding: 0 12px;
+    }
+
+    .history-heading h1 {
+        font-size: 29px;
+    }
+}
+</style>
+
+<section class="history-page">
+
+    <nav class="history-nav">
+        <strong>FITLIFE. ADMIN</strong>
+        <a href="{{ url_for('admin') }}">Dashboard</a>
+        <a href="{{ url_for('admin_history') }}" class="active">History Records</a>
+        <a href="{{ url_for('admin_feedback') }}">Feedback</a>
+        <a href="{{ url_for('home') }}">View Website</a>
+    </nav>
+
+    <div class="history-heading">
+        <div style="color:#8b70ff;font-size:11px;font-weight:800;letter-spacing:1.5px;">
+            COMMUNITY ACTIVITY
+        </div>
+
+        <h1>WORKOUT <em>HISTORY.</em></h1>
+
+        <p>Track completed workouts from all registered users.</p>
+    </div>
+
+    <div class="history-stat">
+        <strong>{{ total_records }}</strong>
+        <span>TOTAL WORKOUT RECORDS</span>
+    </div>
+
+    <div class="history-panel">
+        <h2>Completed Workout Records</h2>
+
+        <div class="history-table-wrap">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Workout</th>
+                        <th>Category</th>
+                        <th>Duration</th>
+                        <th>Level</th>
+                        <th>Completed At</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in history %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.email }}</td>
+                        <td>{{ item.workout_title }}</td>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.duration }} min</td>
+                        <td>{{ item.level }}</td>
+                        <td>{{ item.completed_at or 'Not available' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="history-empty">
+                            No workout history records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

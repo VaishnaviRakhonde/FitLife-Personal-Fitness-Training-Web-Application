@@ -1,0 +1,185 @@
+
+{% extends "base_user.html" %}
+
+{% block title %}Share Feedback{% endblock %}
+{% block page_heading %}Your Feedback{% endblock %}
+
+{% block content %}
+
+<section class="app-shell feedback-page">
+
+    <!-- PAGE HERO -->
+    <div class="page-hero feedback-hero">
+
+        <div>
+            <div class="eyebrow">YOUR VOICE MATTERS</div>
+
+            <h1>
+                SHARE YOUR <em>THOUGHTS.</em>
+            </h1>
+
+            <p>
+                Your experience helps us make FitLife better.
+                Share your ideas and help us improve your fitness journey.
+            </p>
+        </div>
+
+        <div class="workout-hero-icon">✉</div>
+
+    </div>
+
+
+    <!-- FEEDBACK CONTENT -->
+    <div class="feedback-layout">
+
+        <!-- LEFT INFORMATION PANEL -->
+        <div class="feedback-info">
+
+            <div class="feedback-symbol">✦</div>
+
+            <div class="eyebrow">
+                WE VALUE YOUR OPINION
+            </div>
+
+            <h2>
+                Help us build a better FitLife.
+            </h2>
+
+            <p>
+                We believe every suggestion makes a difference.
+                Tell us about your experience, what you love
+                and what we can improve.
+            </p>
+
+            <div class="feedback-points">
+
+                <div>
+                    <span>✓</span>
+                    Your opinion matters
+                </div>
+
+                <div>
+                    <span>✓</span>
+                    Help improve our platform
+                </div>
+
+                <div>
+                    <span>✓</span>
+                    Share your creative ideas
+                </div>
+
+                <div>
+                    <span>✓</span>
+                    Make fitness better for everyone
+                </div>
+
+            </div>
+
+            <div class="feedback-quote">
+                "Your feedback is the foundation
+                of our improvement."
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT FEEDBACK FORM -->
+        <div class="feedback-user-card">
+
+            <div class="eyebrow">FEEDBACK FORM</div>
+
+            <h2>
+                We'd love to hear from you!
+            </h2>
+
+            <p class="muted">
+                Take a moment to share your honest experience.
+            </p>
+
+
+            <form method="POST"
+                  action="{{ url_for('user_feedback') }}">
+
+                <!-- RATING -->
+                <div class="feedback-form-group">
+
+                    <label class="form-label">
+                        How would you rate FitLife?
+                    </label>
+
+                    <p class="rating-hint">
+                        Select your experience from 1 to 5 stars.
+                    </p>
+
+                    <div class="feedback-rating">
+
+                        {% for number in range(1, 6) %}
+
+                        <label>
+
+                            <input
+                                type="radio"
+                                name="rating"
+                                value="{{ number }}"
+                                required
+                            >
+
+                            <span>
+                                {{ number }} ★
+                            </span>
+
+                        </label>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- MESSAGE -->
+                <div class="feedback-form-group">
+
+                    <label class="form-label" for="message">
+                        Your Feedback
+                    </label>
+
+                    <textarea
+                        id="message"
+                        name="message"
+                        placeholder="Tell us about your experience, suggestions or ideas..."
+                        maxlength="2000"
+                        required
+                    ></textarea>
+
+                    <div class="textarea-footer">
+                        <span>Maximum 2000 characters</span>
+                        <span>We appreciate your time!</span>
+                    </div>
+
+                </div>
+
+
+                <!-- SUBMIT -->
+                <button type="submit"
+                        class="btn btn-primary feedback-submit">
+
+                    Submit Feedback
+
+                    <span>↗</span>
+
+                </button>
+
+                <p class="feedback-note">
+                    ✦ Thank you for being a part of FitLife.
+                </p>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

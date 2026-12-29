@@ -1,0 +1,536 @@
+
+{% extends "base_user.html" %}
+
+{% block title %}Nutrition{% endblock %}
+{% block page_heading %}Nutrition Tracker{% endblock %}
+
+{% block extra_css %}
+<style>
+.nutrition-page {
+    color: #29213b;
+}
+
+.nutrition-intro {
+    margin-bottom: 24px;
+}
+
+.nutrition-intro h3 {
+    font-size: 23px;
+    margin: 0 0 7px;
+}
+
+.nutrition-intro p {
+    color: #827b90;
+    margin: 0;
+    font-size: 13px;
+}
+
+.nutrition-date {
+    background: #fff;
+    border: 1px solid #eee9f4;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.nutrition-date label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.nutrition-date input {
+    padding: 9px 12px;
+    border: 1px solid #ded8e8;
+    border-radius: 8px;
+    font-family: inherit;
+}
+
+.nutrition-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.nutrition-card {
+    background: #fff;
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid #eee9f4;
+    box-shadow: 0 4px 15px rgba(33,25,54,0.04);
+}
+
+.nutrition-card .nutrition-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: #f1eafa;
+    font-size: 19px;
+    margin-bottom: 13px;
+}
+
+.nutrition-card small {
+    color: #827b90;
+    font-size: 12px;
+}
+
+.nutrition-card h3 {
+    font-size: 24px;
+    margin: 6px 0;
+}
+
+.nutrition-card p {
+    color: #928b9d;
+    font-size: 11px;
+    margin: 0;
+}
+
+.nutrition-section {
+    background: #fff;
+    border: 1px solid #eee9f4;
+    border-radius: 15px;
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+.nutrition-section h3 {
+    font-size: 17px;
+    margin: 0 0 18px;
+}
+
+.nutrition-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.nutrition-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.nutrition-field.full {
+    grid-column: 1 / -1;
+}
+
+.nutrition-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #554d64;
+}
+
+.nutrition-field input,
+.nutrition-field select,
+.nutrition-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #e4deeb;
+    border-radius: 9px;
+    padding: 11px 12px;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+    background: #fff;
+}
+
+.nutrition-field input:focus,
+.nutrition-field select:focus,
+.nutrition-field textarea:focus {
+    border-color: #7954b7;
+}
+
+.nutrition-submit {
+    border: none;
+    border-radius: 9px;
+    padding: 12px 20px;
+    background: #65429c;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nutrition-submit:hover {
+    background: #4f327e;
+}
+
+.nutrition-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.nutrition-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.nutrition-table th,
+.nutrition-table td {
+    padding: 13px 10px;
+    text-align: left;
+    border-bottom: 1px solid #f0edf4;
+    font-size: 12px;
+}
+
+.nutrition-table th {
+    color: #827b90;
+    font-weight: 600;
+    background: #faf9fc;
+}
+
+.meal-type {
+    display: inline-block;
+    background: #f1eafa;
+    color: #68459c;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.delete-meal {
+    border: none;
+    background: #fff0f0;
+    color: #d34d4d;
+    border-radius: 7px;
+    padding: 7px 10px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.empty-meals {
+    padding: 30px 10px;
+    text-align: center;
+    color: #91899c;
+    font-size: 13px;
+}
+
+@media (max-width: 1000px) {
+    .nutrition-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .nutrition-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .nutrition-card {
+        padding: 14px;
+    }
+
+    .nutrition-card h3 {
+        font-size: 20px;
+    }
+
+    .nutrition-section {
+        padding: 15px;
+    }
+
+    .nutrition-form {
+        grid-template-columns: 1fr;
+    }
+
+    .nutrition-field.full {
+        grid-column: auto;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="nutrition-page">
+
+    <!-- INTRODUCTION -->
+    <div class="nutrition-intro">
+        <h3>Nutrition & Meal Tracker</h3>
+        <p>Track your daily meals and monitor your nutrition intake.</p>
+    </div>
+
+    <!-- DATE FILTER -->
+    <form method="GET" action="{{ url_for('nutrition') }}"
+          class="nutrition-date">
+
+        <label for="meal-date-filter">Select Date</label>
+
+        <input
+            type="date"
+            id="meal-date-filter"
+            name="date"
+            value="{{ selected_date }}"
+            max="{{ selected_date }}"
+            onchange="this.form.submit()"
+        >
+
+    </form>
+
+    <!-- NUTRITION SUMMARY -->
+    <div class="nutrition-grid">
+
+        <div class="nutrition-card">
+            <div class="nutrition-icon">🔥</div>
+            <small>Total Calories</small>
+            <h3>{{ totals.calories }}</h3>
+            <p>kcal consumed</p>
+        </div>
+
+        <div class="nutrition-card">
+            <div class="nutrition-icon">💪</div>
+            <small>Protein</small>
+            <h3>{{ totals.protein }}</h3>
+            <p>grams consumed</p>
+        </div>
+
+        <div class="nutrition-card">
+            <div class="nutrition-icon">🌾</div>
+            <small>Carbohydrates</small>
+            <h3>{{ totals.carbohydrates }}</h3>
+            <p>grams consumed</p>
+        </div>
+
+        <div class="nutrition-card">
+            <div class="nutrition-icon">🥑</div>
+            <small>Fats</small>
+            <h3>{{ totals.fats }}</h3>
+            <p>grams consumed</p>
+        </div>
+
+    </div>
+
+    <!-- ADD MEAL FORM -->
+    <div class="nutrition-section">
+
+        <h3>+ Add Your Meal</h3>
+
+        <form
+            method="POST"
+            action="{{ url_for('add_nutrition') }}"
+            class="nutrition-form"
+        >
+
+            <div class="nutrition-field">
+                <label for="meal_type">Meal Type</label>
+
+                <select id="meal_type" name="meal_type" required>
+                    <option value="">Select Meal</option>
+                    <option value="Breakfast">Breakfast</option>
+                    <option value="Lunch">Lunch</option>
+                    <option value="Dinner">Dinner</option>
+                    <option value="Snacks">Snacks</option>
+                </select>
+            </div>
+
+            <div class="nutrition-field">
+                <label for="food_name">Food Name</label>
+
+                <input
+                    type="text"
+                    id="food_name"
+                    name="food_name"
+                    maxlength="150"
+                    placeholder="Example: Oatmeal, Rice, Salad"
+                    required
+                >
+            </div>
+
+            <div class="nutrition-field">
+                <label for="calories">Calories (kcal)</label>
+
+                <input
+                    type="number"
+                    id="calories"
+                    name="calories"
+                    min="0"
+                    max="10000"
+                    value="0"
+                    required
+                >
+            </div>
+
+            <div class="nutrition-field">
+                <label for="protein">Protein (grams)</label>
+
+                <input
+                    type="number"
+                    id="protein"
+                    name="protein"
+                    min="0"
+                    max="1000"
+                    step="0.01"
+                    value="0"
+                    required
+                >
+            </div>
+
+            <div class="nutrition-field">
+                <label for="carbohydrates">Carbohydrates (grams)</label>
+
+                <input
+                    type="number"
+                    id="carbohydrates"
+                    name="carbohydrates"
+                    min="0"
+                    max="1000"
+                    step="0.01"
+                    value="0"
+                    required
+                >
+            </div>
+
+            <div class="nutrition-field">
+                <label for="fats">Fats (grams)</label>
+
+                <input
+                    type="number"
+                    id="fats"
+                    name="fats"
+                    min="0"
+                    max="1000"
+                    step="0.01"
+                    value="0"
+                    required
+                >
+            </div>
+
+            <div class="nutrition-field full">
+                <label for="meal_date">Meal Date</label>
+
+                <input
+                    type="date"
+                    id="meal_date"
+                    name="meal_date"
+                    value="{{ selected_date }}"
+                    max="{{ selected_date }}"
+                    required
+                >
+            </div>
+
+            <div class="nutrition-field full">
+                <label for="notes">Notes (Optional)</label>
+
+                <textarea
+                    id="notes"
+                    name="notes"
+                    rows="3"
+                    maxlength="1000"
+                    placeholder="Add meal details..."
+                ></textarea>
+            </div>
+
+            <div class="nutrition-field full">
+                <button type="submit" class="nutrition-submit">
+                    + Save Meal
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- MEAL HISTORY -->
+    <div class="nutrition-section">
+
+        <h3>Daily Meal History</h3>
+
+        {% if meals %}
+
+        <div class="nutrition-table-wrap">
+
+            <table class="nutrition-table">
+
+                <thead>
+                    <tr>
+                        <th>Meal</th>
+                        <th>Food</th>
+                        <th>Calories</th>
+                        <th>Protein</th>
+                        <th>Carbs</th>
+                        <th>Fats</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for meal in meals %}
+
+                    <tr>
+
+                        <td>
+                            <span class="meal-type">
+                                {{ meal.meal_type }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <strong>{{ meal.food_name }}</strong>
+
+                            {% if meal.notes %}
+                                <br>
+                                <small>{{ meal.notes }}</small>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ meal.calories }} kcal</td>
+                        <td>{{ meal.protein }} g</td>
+                        <td>{{ meal.carbohydrates }} g</td>
+                        <td>{{ meal.fats }} g</td>
+
+                        <td>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('delete_nutrition', meal_id=meal.id) }}"
+                                onsubmit="return confirm('Are you sure you want to delete this meal?');"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="delete-meal"
+                                >
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-meals">
+            <div style="font-size: 30px; margin-bottom: 10px;">🥗</div>
+            No meals recorded for this date yet.
+            <br>
+            Add your first meal using the form above.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

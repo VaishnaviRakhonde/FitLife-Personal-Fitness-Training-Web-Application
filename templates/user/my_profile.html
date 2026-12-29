@@ -1,0 +1,342 @@
+
+{% extends "base_user.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-page {
+        padding: 5px 0 25px;
+        max-width: 950px;
+    }
+
+    .profile-heading {
+        margin-bottom: 22px;
+    }
+
+    .profile-heading h2 {
+        color: #211936;
+        font-size: 25px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .profile-heading p {
+        color: #858095;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .profile-card {
+        background: #fff;
+        border: 1px solid #eeeaf4;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(33, 25, 54, .04);
+    }
+
+    .profile-top {
+        display: flex;
+        align-items: center;
+        gap: 17px;
+        padding-bottom: 22px;
+        border-bottom: 1px solid #f0edf5;
+        margin-bottom: 22px;
+    }
+
+    .profile-avatar {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #7655d8, #a48bea);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 27px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .profile-top h3 {
+        color: #211936;
+        font-size: 19px;
+        font-weight: 700;
+        margin: 0 0 5px;
+    }
+
+    .profile-top p {
+        color: #898398;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .profile-section-title {
+        color: #211936;
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0 0 18px;
+    }
+
+    .profile-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .form-group {
+        margin-bottom: 3px;
+    }
+
+    .form-group label {
+        display: block;
+        color: #514963;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .form-group input {
+        width: 100%;
+        height: 44px;
+        border: 1px solid #e8e3ef;
+        border-radius: 9px;
+        padding: 0 13px;
+        outline: none;
+        color: #211936;
+        font-size: 13px;
+        background: #fff;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus {
+        border-color: #7655d8;
+        box-shadow: 0 0 0 3px rgba(118, 85, 216, .09);
+    }
+
+    .form-group input[readonly] {
+        background: #f8f7fb;
+        color: #898398;
+        cursor: not-allowed;
+    }
+
+    .profile-note {
+        color: #9993a6;
+        font-size: 11px;
+        margin-top: 7px;
+    }
+
+    .profile-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 23px;
+    }
+
+    .save-btn {
+        border: none;
+        border-radius: 9px;
+        background: #7655d8;
+        color: #fff;
+        padding: 12px 23px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .save-btn:hover {
+        background: #6040bd;
+    }
+
+    .account-info {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 0;
+        border-bottom: 1px solid #f0edf5;
+    }
+
+    .account-info:last-child {
+        border-bottom: none;
+    }
+
+    .account-info span:first-child {
+        color: #898398;
+        font-size: 12px;
+    }
+
+    .account-info span:last-child {
+        color: #211936;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+        .profile-card {
+            padding: 17px;
+        }
+
+        .profile-form-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .profile-heading h2 {
+            font-size: 21px;
+        }
+
+        .profile-actions {
+            justify-content: stretch;
+        }
+
+        .save-btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="profile-page">
+
+    <div class="profile-heading">
+        <h2>My Profile</h2>
+        <p>Manage your personal information and fitness details.</p>
+    </div>
+
+    <!-- Profile Header -->
+    <div class="profile-card">
+
+        <div class="profile-top">
+
+            <div class="profile-avatar">
+                {{ profile.name[0] | upper }}
+            </div>
+
+            <div>
+                <h3>{{ profile.name }}</h3>
+                <p>{{ profile.email }}</p>
+            </div>
+
+        </div>
+
+        <!-- Update Profile Form -->
+        <form method="POST"
+              action="{{ url_for('update_my_profile') }}">
+
+            <h3 class="profile-section-title">
+                Personal Information
+            </h3>
+
+            <div class="profile-form-grid">
+
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+
+                    <input type="text"
+                           id="name"
+                           name="name"
+                           value="{{ profile.name }}"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+
+                    <input type="email"
+                           id="email"
+                           value="{{ profile.email }}"
+                           readonly>
+                    <p class="profile-note">
+                        Email address cannot be changed here.
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="age">Age</label>
+
+                    <input type="number"
+                           id="age"
+                           name="age"
+                           min="13"
+                           max="120"
+                           value="{{ profile.age if profile.age is not none else '' }}"
+                           placeholder="Enter your age">
+                </div>
+
+                <div class="form-group">
+                    <label for="height_cm">Height (cm)</label>
+
+                    <input type="number"
+                           id="height_cm"
+                           name="height_cm"
+                           min="80"
+                           max="250"
+                           step="0.01"
+                           value="{{ profile.height_cm if profile.height_cm is not none else '' }}"
+                           placeholder="Enter your height">
+                </div>
+
+                <div class="form-group">
+                    <label for="weight_kg">Weight (kg)</label>
+
+                    <input type="number"
+                           id="weight_kg"
+                           name="weight_kg"
+                           min="20"
+                           max="350"
+                           step="0.01"
+                           value="{{ profile.weight_kg if profile.weight_kg is not none else '' }}"
+                           placeholder="Enter your weight">
+                </div>
+
+            </div>
+
+            <div class="profile-actions">
+                <button type="submit" class="save-btn">
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- Account Information -->
+    <div class="profile-card">
+
+        <h3 class="profile-section-title">
+            Account Information
+        </h3>
+
+        <div class="account-info">
+            <span>Account ID</span>
+            <span>#{{ profile.id }}</span>
+        </div>
+
+        <div class="account-info">
+            <span>Registration Date</span>
+
+            <span>
+                {% if profile.created_at %}
+                    {{ profile.created_at.strftime('%d %b %Y') }}
+                {% else %}
+                    Not available
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="account-info">
+            <span>Account Type</span>
+            <span>Fitness Member</span>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

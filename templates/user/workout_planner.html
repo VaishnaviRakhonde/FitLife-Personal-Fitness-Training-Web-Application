@@ -1,0 +1,240 @@
+
+{% extends "base_user.html" %}
+
+{% block title %}Workout Planner{% endblock %}
+{% block page_heading %}Workout Planner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/user_modules.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="module-header">
+    <div>
+        <span class="module-eyebrow">PLAN YOUR FITNESS JOURNEY</span>
+        <h1>Workout Planner</h1>
+        <p>Organize your workouts and stay consistent with your fitness goals.</p>
+    </div>
+</div>
+
+<!-- STATISTICS -->
+<div class="planner-stats">
+
+    <div class="planner-stat">
+        <span class="stat-icon">▤</span>
+        <div>
+            <small>Total Plans</small>
+            <h2>{{ total }}</h2>
+        </div>
+    </div>
+
+    <div class="planner-stat">
+        <span class="stat-icon">✓</span>
+        <div>
+            <small>Completed</small>
+            <h2>{{ completed }}</h2>
+        </div>
+    </div>
+
+    <div class="planner-stat">
+        <span class="stat-icon">◷</span>
+        <div>
+            <small>Pending</small>
+            <h2>{{ pending }}</h2>
+        </div>
+    </div>
+
+</div>
+
+<!-- ADD WORKOUT FORM -->
+<div class="planner-card">
+
+    <div class="planner-card-heading">
+        <div>
+            <h2>＋ Create Workout Plan</h2>
+            <p>Add your upcoming fitness activity.</p>
+        </div>
+    </div>
+
+    <form action="{{ url_for('add_workout_plan') }}"
+          method="POST"
+          class="planner-form">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Workout Title *</label>
+                <input type="text"
+                       name="title"
+                       placeholder="Example: Morning Strength Training"
+                       maxlength="150"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Workout Category *</label>
+                <select name="category" required>
+                    <option value="">Select Category</option>
+                    <option value="Strength">Strength</option>
+                    <option value="Cardio">Cardio</option>
+                    <option value="Yoga">Yoga</option>
+                    <option value="Flexibility">Flexibility</option>
+                    <option value="Weight Loss">Weight Loss</option>
+                    <option value="Full Body">Full Body</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Workout Date *</label>
+                <input type="date"
+                       name="workout_date"
+                       id="workoutDate"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Workout Time *</label>
+                <input type="time"
+                       name="workout_time"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Duration (Minutes) *</label>
+                <input type="number"
+                       name="duration"
+                       min="5"
+                       max="240"
+                       placeholder="30"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Additional Notes</label>
+                <input type="text"
+                       name="notes"
+                       maxlength="1000"
+                       placeholder="Enter your workout notes">
+            </div>
+
+        </div>
+
+        <button type="submit" class="planner-primary-btn">
+            ＋ Add Workout Plan
+        </button>
+
+    </form>
+
+</div>
+
+<!-- WORKOUT PLAN LIST -->
+<div class="planner-card plans-card">
+
+    <div class="planner-card-heading">
+        <div>
+            <h2>Your Workout Schedule</h2>
+            <p>Manage your upcoming and completed workouts.</p>
+        </div>
+
+        <span class="plan-count">{{ total }} Plans</span>
+    </div>
+
+    {% if plans %}
+
+        <div class="plan-list">
+
+            {% for plan in plans %}
+
+            <div class="plan-item">
+
+                <div class="plan-date">
+                    <strong>{{ plan.workout_date.strftime('%d') }}</strong>
+                    <span>{{ plan.workout_date.strftime('%b') }}</span>
+                </div>
+
+                <div class="plan-details">
+
+                    <h3>{{ plan.title }}</h3>
+
+                    <div class="plan-meta">
+                        <span>{{ plan.category }}</span>
+                        <span>
+    ◷ {{ "%02d:%02d %s" | format(
+        ((plan.workout_time.total_seconds() // 3600) % 12) or 12,
+        (plan.workout_time.total_seconds() // 60) % 60,
+        "AM" if plan.workout_time.total_seconds() < 43200 else "PM"
+    ) }}
+</span>
+                        <span>{{ plan.duration }} minutes</span>
+                    </div>
+
+                    {% if plan.notes %}
+                    <p>{{ plan.notes }}</p>
+                    {% endif %}
+
+                </div>
+
+                <div class="plan-actions">
+
+                    {% if plan.status == 'Completed' %}
+
+                        <span class="plan-status completed-status">
+                            ✓ Completed
+                        </span>
+
+                    {% else %}
+
+                        <span class="plan-status pending-status">
+                            Pending
+                        </span>
+
+                        <form action="{{ url_for('complete_workout_plan', plan_id=plan.id) }}"
+                              method="POST">
+
+                            <button type="submit"
+                                    class="plan-action-btn complete-btn">
+                                Complete
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                    <form action="{{ url_for('delete_workout_plan', plan_id=plan.id) }}"
+                          method="POST"
+                          onsubmit="return confirm('Are you sure you want to delete this workout plan?');">
+
+                        <button type="submit"
+                                class="plan-action-btn delete-btn">
+                            Delete
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-plans">
+            <div>▤</div>
+            <h3>No Workout Plans Yet</h3>
+            <p>Create your first workout plan using the form above.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/user_modules.js') }}"></script>
+{% endblock %}

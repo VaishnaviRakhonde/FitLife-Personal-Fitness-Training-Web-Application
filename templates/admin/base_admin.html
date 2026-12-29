@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Admin Panel{% endblock %} | FitLife</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+
+    <aside class="admin-sidebar">
+
+        <a href="{{ url_for('admin') }}" class="admin-logo">
+            fit<span>life</span>.
+            <small>ADMIN PANEL</small>
+        </a>
+
+        <div class="admin-profile">
+            <div class="admin-avatar">A</div>
+            <div>
+                <strong>{{ session.get('user_name', 'Admin') }}</strong>
+                <small>Administrator</small>
+            </div>
+        </div>
+
+        <nav class="admin-nav">
+
+            <p class="nav-heading">MAIN MENU</p>
+
+            <a href="{{ url_for('admin') }}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('admin_users') }}">
+                <span>♙</span> Manage Users
+            </a>
+
+            <a href="{{ url_for('admin_workouts') }}">
+                <span>♧</span> Manage Workouts
+            </a>
+
+            <p class="nav-heading">MANAGEMENT</p>
+
+            <a href="{{ url_for('admin_history') }}">
+                <span>◷</span> History Records
+            </a>
+
+            <a href="{{ url_for('admin_feedback') }}">
+                <span>✉</span> Feedback Records
+            </a>
+
+            <p class="nav-heading">OTHER</p>
+
+            <a href="{{ url_for('home') }}">
+                <span>⌂</span> View Website
+            </a>
+
+            <a href="{{ url_for('logout') }}" class="logout-link">
+                <span>↪</span> Logout
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <div class="admin-main">
+
+        <header class="admin-topbar">
+            <div>
+                <h2>{% block page_heading %}Admin Dashboard{% endblock %}</h2>
+                <p>Manage your FitLife application</p>
+            </div>
+
+            <div class="admin-top-user">
+                {{ session.get('user_name', 'Admin') }}
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <main class="admin-content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="admin-footer">
+            © 2026 FitLife Admin Panel
+        </footer>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

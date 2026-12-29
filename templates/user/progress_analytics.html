@@ -1,0 +1,414 @@
+
+{% extends "base_user.html" %}
+
+{% block title %}Progress Analytics{% endblock %}
+
+{% block extra_css %}
+<style>
+    .analytics-page {
+        padding: 5px 0 25px;
+    }
+
+    .analytics-heading {
+        margin-bottom: 22px;
+    }
+
+    .analytics-heading h2 {
+        font-size: 25px;
+        font-weight: 700;
+        color: #211936;
+        margin-bottom: 6px;
+    }
+
+    .analytics-heading p {
+        color: #858095;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .stat-card {
+        background: #fff;
+        border: 1px solid #eeeaf4;
+        border-radius: 14px;
+        padding: 19px;
+        box-shadow: 0 4px 15px rgba(33, 25, 54, .04);
+    }
+
+    .stat-icon {
+        width: 39px;
+        height: 39px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        margin-bottom: 13px;
+    }
+
+    .purple { background: #f0eaff; }
+    .green { background: #e7f8ef; }
+    .orange { background: #fff1df; }
+    .blue { background: #e8f2ff; }
+
+    .stat-card h3 {
+        color: #898398;
+        font-size: 12px;
+        font-weight: 500;
+        margin: 0 0 7px;
+    }
+
+    .stat-value {
+        color: #211936;
+        font-size: 25px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .stat-note {
+        color: #9993a6;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 18px;
+        margin-bottom: 20px;
+    }
+
+    .analytics-card {
+        background: #fff;
+        border: 1px solid #eeeaf4;
+        border-radius: 14px;
+        padding: 21px;
+        box-shadow: 0 4px 15px rgba(33, 25, 54, .04);
+        min-width: 0;
+    }
+
+    .card-heading {
+        font-size: 16px;
+        font-weight: 700;
+        color: #211936;
+        margin: 0 0 5px;
+    }
+
+    .card-subheading {
+        font-size: 12px;
+        color: #9993a6;
+        margin-bottom: 20px;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 245px;
+        width: 100%;
+    }
+
+    .bmi-result {
+        text-align: center;
+        padding: 15px 5px;
+    }
+
+    .bmi-number {
+        font-size: 43px;
+        font-weight: 800;
+        color: #6544c5;
+        margin: 10px 0 4px;
+    }
+
+    .bmi-category {
+        display: inline-block;
+        background: #f0eaff;
+        color: #6544c5;
+        border-radius: 20px;
+        padding: 7px 17px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .bmi-empty {
+        color: #9993a6;
+        text-align: center;
+        padding: 35px 10px;
+        font-size: 13px;
+    }
+
+    .bmi-empty a {
+        color: #6544c5;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .analytics-footer {
+        background: #f7f3ff;
+        border: 1px solid #eee5ff;
+        padding: 17px 20px;
+        border-radius: 13px;
+        color: #65528c;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 1000px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .analytics-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 550px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .stat-card {
+            padding: 14px;
+        }
+
+        .stat-value {
+            font-size: 21px;
+        }
+
+        .analytics-card {
+            padding: 15px;
+        }
+
+        .analytics-heading h2 {
+            font-size: 21px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="analytics-page">
+
+    <div class="analytics-heading">
+        <h2>Progress Analytics</h2>
+        <p>Track your fitness activities and monitor your progress.</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon purple">🏋️</div>
+            <h3>Total Workouts</h3>
+            <p class="stat-value">{{ total_workouts }}</p>
+            <div class="stat-note">Completed workout records</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">📅</div>
+            <h3>Completed Plans</h3>
+            <p class="stat-value">{{ completed_plans }}</p>
+            <div class="stat-note">Weekly plans completed</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon orange">🔥</div>
+            <h3>Weekly Calories</h3>
+            <p class="stat-value">{{ weekly_calories }}</p>
+            <div class="stat-note">Calories logged in the last 7 days</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon blue">⚖️</div>
+            <h3>Latest BMI</h3>
+            <p class="stat-value">
+                {% if latest_bmi %}
+                    {{ latest_bmi.bmi }}
+                {% else %}
+                    --
+                {% endif %}
+            </p>
+            <div class="stat-note">Most recent BMI measurement</div>
+        </div>
+
+    </div>
+
+
+    <!-- Workout Chart and BMI Overview -->
+    <div class="analytics-grid">
+
+        <div class="analytics-card">
+            <h3 class="card-heading">Weekly Workout Activity</h3>
+
+            <p class="card-subheading">
+                Your completed workouts over the last 7 days
+            </p>
+
+            <div class="chart-container">
+                <canvas id="workoutChart"></canvas>
+            </div>
+        </div>
+
+
+        <div class="analytics-card">
+            <h3 class="card-heading">BMI Overview</h3>
+
+            <p class="card-subheading">
+                Your latest recorded body mass index
+            </p>
+
+            {% if latest_bmi %}
+
+            <div class="bmi-result">
+
+                <div style="font-size:30px;">⚖️</div>
+
+                <div class="bmi-number">
+                    {{ latest_bmi.bmi }}
+                </div>
+
+                <span class="bmi-category">
+                    {{ latest_bmi.category }}
+                </span>
+
+                <p style="font-size:11px;color:#9993a6;margin-top:15px;">
+                    Last recorded:
+                    {{ latest_bmi.recorded_at.strftime('%d %b %Y') }}
+                </p>
+
+                <a href="{{ url_for('bmi_calculator') }}"
+                   style="font-size:12px;color:#6544c5;text-decoration:none;font-weight:600;">
+                    View BMI History →
+                </a>
+
+            </div>
+
+            {% else %}
+
+            <div class="bmi-empty">
+                <div style="font-size:32px;margin-bottom:10px;">📊</div>
+
+                <p>No BMI record available yet.</p>
+
+                <a href="{{ url_for('bmi_calculator') }}">
+                    Calculate Your BMI →
+                </a>
+            </div>
+
+            {% endif %}
+        </div>
+
+    </div>
+
+
+    <!-- Fitness Tip -->
+    <div class="analytics-footer">
+        <strong>💡 Fitness Tip:</strong>
+        Stay consistent with your workouts, maintain a balanced diet,
+        and regularly track your progress to support your fitness goals.
+        BMI is a screening measure, not a medical diagnosis.
+    </div>
+
+</div>
+
+
+<!-- Chart Data -->
+<div id="workoutChartData"
+     data-labels='{{ activity_labels | tojson | forceescape }}'
+     data-values='{{ activity_values | tojson | forceescape }}'>
+</div>
+
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const canvas = document.getElementById("workoutChart");
+    const chartData = document.getElementById("workoutChartData");
+
+    if (!canvas || !chartData) {
+        return;
+    }
+
+    let labels = [];
+    let values = [];
+
+    try {
+        labels = JSON.parse(chartData.dataset.labels || "[]");
+        values = JSON.parse(chartData.dataset.values || "[]");
+    } catch (error) {
+        console.error("Unable to read workout chart data:", error);
+        return;
+    }
+
+    if (typeof Chart === "undefined") {
+        console.error("Chart.js could not be loaded.");
+        return;
+    }
+
+    new Chart(canvas, {
+
+        type: "bar",
+
+        data: {
+            labels: labels,
+
+            datasets: [{
+                label: "Completed Workouts",
+                data: values,
+                backgroundColor: "#7655d8",
+                borderRadius: 7,
+                maxBarThickness: 42
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0,
+                        stepSize: 1
+                    },
+
+                    grid: {
+                        color: "#f0edf5"
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+
+            }
+
+        }
+
+    });
+
+});
+</script>
+
+{% endblock %}

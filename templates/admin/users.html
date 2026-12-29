@@ -1,0 +1,201 @@
+
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Manage Users{% endblock %}
+{% block page_heading %}Manage Users{% endblock %}
+
+{% block content %}
+
+<section class="admin-welcome">
+    <div>
+        <span class="section-tag">COMMUNITY MANAGEMENT</span>
+        <h1>Manage <span>Users.</span></h1>
+        <p>Manage your FitLife community and registered members.</p>
+    </div>
+
+    <div class="admin-stat-box">
+        <h2>{{ users|length }}</h2>
+        <p>REGISTERED USERS</p>
+    </div>
+</section>
+
+<div class="admin-summary-grid">
+
+    <div class="admin-summary-card">
+        <span class="summary-icon">♙</span>
+        <div>
+            <p>Total Users</p>
+            <h2>{{ users|length }}</h2>
+        </div>
+    </div>
+
+    <div class="admin-summary-card">
+        <span class="summary-icon">✓</span>
+        <div>
+            <p>Active Users</p>
+            <h2>{{ users|selectattr('is_active', 'equalto', 1)|list|length }}</h2>
+        </div>
+    </div>
+
+    <div class="admin-summary-card">
+        <span class="summary-icon">⊘</span>
+        <div>
+            <p>Disabled Users</p>
+            <h2>{{ users|rejectattr('is_active')|list|length }}</h2>
+        </div>
+    </div>
+
+</div>
+
+<section class="admin-panel-card">
+
+    <div class="panel-heading">
+        <div>
+            <span class="section-tag">COMMUNITY</span>
+            <h2>Registered Members</h2>
+            <p>View and manage all registered FitLife accounts.</p>
+        </div>
+
+        <div class="admin-search">
+            <span>⌕</span>
+            <input
+                type="text"
+                id="userSearch"
+                placeholder="Search users..."
+                onkeyup="searchUsers()"
+            >
+        </div>
+    </div>
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table" id="usersTable">
+
+            <thead>
+                <tr>
+                    <th>NAME</th>
+                    <th>EMAIL</th>
+                    <th>ROLE</th>
+                    <th>STATUS</th>
+                    <th>REGISTERED</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for user in users %}
+
+                <tr>
+                    <td>
+                        <div class="user-cell">
+                            <div class="table-avatar">
+                                {{ user.name[0]|upper }}
+                            </div>
+                            <strong>{{ user.name }}</strong>
+                        </div>
+                    </td>
+
+                    <td>{{ user.email }}</td>
+
+                    <td>
+                        <span class="role-badge {{ user.role }}">
+                            {{ user.role|capitalize }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if user.is_active %}
+                            <span class="status-badge active">
+                                ● Active
+                            </span>
+                        {% else %}
+                            <span class="status-badge disabled">
+                                ● Disabled
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if user.created_at %}
+                            {{ user.created_at.strftime('%d %b %Y') }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if user.role == 'user' %}
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('toggle_user', user_id=user.id) }}"
+                                onsubmit="return confirm('Are you sure you want to change this user account status?');"
+                            >
+
+                                {% if user.is_active %}
+                                    <button type="submit" class="admin-btn danger-btn">
+                                        Disable
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="admin-btn success-btn">
+                                        Enable
+                                    </button>
+                                {% endif %}
+
+                            </form>
+
+                        {% else %}
+                            <span class="protected-label">Protected</span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6" class="empty-table">
+                        <div class="empty-icon">♙</div>
+                        <h3>No registered users found</h3>
+                        <p>New registered users will appear here.</p>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="table-footer">
+        Showing <strong id="visibleUsers">{{ users|length }}</strong>
+        of {{ users|length }} registered accounts
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function searchUsers() {
+    const input = document.getElementById("userSearch");
+    const filter = input.value.toLowerCase();
+    const rows = document.querySelectorAll("#usersTable tbody tr");
+
+    let visible = 0;
+
+    rows.forEach(row => {
+        const matches = row.innerText.toLowerCase().includes(filter);
+        row.style.display = matches ? "" : "none";
+
+        if (matches) visible++;
+    });
+
+    document.getElementById("visibleUsers").textContent = visible;
+}
+</script>
+{% endblock %}
